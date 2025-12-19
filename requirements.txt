@@ -1,0 +1,11 @@
+streamlit==1.40.0
+openai==1.55.0
+pydantic==2.10.0
+jsonschema==4.23.0
+python-dotenv==1.0.1
+pandas==2.2.0
+tiktoken==0.8.0
+tenacity==9.0.0
+rich==13.9.0
+dspy-ai>=2.5.0
+

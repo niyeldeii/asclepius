@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MedicalDocumentExtraction",
+  "version": "1.0.0",
+  "description": "Schema for structured extraction from clinical notes for prior authorization appeals",
+  "type": "object",
+  "required": ["patient_info", "diagnoses", "proposed_treatment", "medical_necessity_evidence"],
+  "properties": {
+    "patient_info": {
+      "type": "object",
+      "required": ["age_range", "relevant_medical_history"],
+      "properties": {
+        "age_range": {
+          "type": "string",
+          "description": "Age range bucket for privacy (e.g., '45-54')"
+        },
+        "relevant_medical_history": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "List of relevant prior conditions and treatments"
+        }
+      }
+    },
+    "diagnoses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["condition", "icd10_code", "date_of_diagnosis", "source_reference"],
+        "properties": {
+          "condition": {"type": "string"},
+          "icd10_code": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}(\\.[0-9A-Z]{1,4})?$"
+          },
+          "date_of_diagnosis": {"type": "string"},
+          "severity": {
+            "type": "string",
+            "enum": ["mild", "moderate", "severe", "critical"]
+          },
+          "source_reference": {
+            "type": "object",
+            "required": ["document_section", "quote"],
+            "properties": {
+              "document_section": {"type": "string"},
+              "page_number": {"type": "integer"},
+              "quote": {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "proposed_treatment": {
+      "type": "object",
+      "required": ["treatment_name", "treatment_type", "cpt_code", "requesting_provider"],
+      "properties": {
+        "treatment_name": {"type": "string"},
+        "treatment_type": {
+          "type": "string",
+          "enum": ["medication", "procedure", "device", "therapy", "surgery", "diagnostic"]
+        },
+        "cpt_code": {"type": "string"},
+        "hcpcs_code": {"type": "string"},
+        "requesting_provider": {"type": "string"},
+        "facility": {"type": "string"},
+        "urgency": {
+          "type": "string",
+          "enum": ["routine", "urgent", "emergent"]
+        }
+      }
+    },
+    "medical_necessity_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["criterion_type", "evidence_statement", "source_reference"],
+        "properties": {
+          "criterion_type": {
+            "type": "string",
+            "enum": [
+              "failed_conservative_treatment",
+              "clinical_guidelines_met",
+              "specialist_recommendation",
+              "diagnostic_results",
+              "functional_impairment",
+              "risk_of_progression",
+              "quality_of_life_impact"
+            ]
+          },
+          "evidence_statement": {"type": "string"},
+          "source_reference": {
+            "type": "object",
+            "required": ["document_section", "quote"],
+            "properties": {
+              "document_section": {"type": "string"},
+              "page_number": {"type": "integer"},
+              "quote": {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "prior_treatments_tried": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["treatment_name", "outcome"],
+        "properties": {
+          "treatment_name": {"type": "string"},
+          "duration": {"type": "string"},
+          "outcome": {
+            "type": "string",
+            "enum": ["ineffective", "partially_effective", "contraindicated", "adverse_reaction", "not_applicable"]
+          },
+          "outcome_details": {"type": "string"},
+          "source_reference": {
+            "type": "object",
+            "properties": {
+              "document_section": {"type": "string"},
+              "quote": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "contraindications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alternative_treatment": {"type": "string"},
+          "reason_contraindicated": {"type": "string"},
+          "source_reference": {
+            "type": "object",
+            "properties": {
+              "document_section": {"type": "string"},
+              "quote": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "extraction_metadata": {
+      "type": "object",
+      "properties": {
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "extraction_warnings": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "missing_information": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}

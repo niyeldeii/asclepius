@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AppealDocument",
+  "version": "1.0.0",
+  "description": "Schema for generated prior authorization appeal arguments",
+  "type": "object",
+  "required": ["appeal_type", "denial_reason_addressed", "primary_arguments", "supporting_citations", "recommended_actions"],
+  "properties": {
+    "appeal_type": {
+      "type": "string",
+      "enum": ["first_level", "second_level", "external_review", "expedited"]
+    },
+    "denial_reason_addressed": {
+      "type": "string",
+      "description": "The specific denial reason this appeal addresses"
+    },
+    "primary_arguments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["argument_type", "argument_text", "supporting_evidence"],
+        "properties": {
+          "argument_type": {
+            "type": "string",
+            "enum": [
+              "medical_necessity",
+              "standard_of_care",
+              "failed_alternatives",
+              "clinical_guidelines",
+              "peer_reviewed_evidence",
+              "specialist_opinion",
+              "plan_coverage_interpretation"
+            ]
+          },
+          "argument_text": {
+            "type": "string",
+            "description": "The argument text written in professional medical-legal language"
+          },
+          "supporting_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["evidence_type", "reference"],
+              "properties": {
+                "evidence_type": {
+                  "type": "string",
+                  "enum": ["patient_record", "clinical_guideline", "peer_reviewed_study", "specialist_letter", "diagnostic_result"]
+                },
+                "reference": {"type": "string"},
+                "quote": {"type": "string"}
+              }
+            }
+          },
+          "strength": {
+            "type": "string",
+            "enum": ["strong", "moderate", "supporting"]
+          }
+        }
+      }
+    },
+    "supporting_citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["citation_type", "citation_text"],
+        "properties": {
+          "citation_type": {
+            "type": "string",
+            "enum": ["patient_document", "clinical_guideline", "cms_policy", "state_regulation", "case_precedent"]
+          },
+          "citation_text": {"type": "string"},
+          "source_document": {"type": "string"},
+          "page_or_section": {"type": "string"}
+        }
+      }
+    },
+    "clinical_guidelines_referenced": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "guideline_name": {"type": "string"},
+          "issuing_organization": {"type": "string"},
+          "relevant_recommendation": {"type": "string"},
+          "how_patient_meets_criteria": {"type": "string"}
+        }
+      }
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action", "rationale"],
+        "properties": {
+          "action": {"type": "string"},
+          "rationale": {"type": "string"},
+          "deadline": {"type": "string"},
+          "responsible_party": {
+            "type": "string",
+            "enum": ["patient", "provider", "paxos", "insurer"]
+          }
+        }
+      }
+    },
+    "appeal_summary": {
+      "type": "string",
+      "description": "Executive summary of the appeal suitable for the first paragraph of a letter"
+    },
+    "generation_metadata": {
+      "type": "object",
+      "properties": {
+        "model_used": {"type": "string"},
+        "prompt_version": {"type": "string"},
+        "confidence_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "human_review_flags": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}
